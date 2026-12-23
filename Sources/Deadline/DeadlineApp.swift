@@ -33,7 +33,9 @@ struct DeadlineApp: App {
             ContentView(store: store)
         } label: {
             Image(nsImage: menuIcon)
-            Text(store.menuTitle.isEmpty ? "Deadline" : store.menuTitle).monospacedDigit()
+            if !store.menuTitle.isEmpty {
+                Text(store.menuTitle).monospacedDigit()
+            }
         }
         .menuBarExtraStyle(.window)
     }

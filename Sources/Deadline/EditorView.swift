@@ -1,14 +1,12 @@
 import SwiftUI
 
 struct EditorView: View {
-    private enum Field: Hashable {
-        case name, days, hours, minutes
-    }
-
     enum Mode: String, CaseIterable, Identifiable {
         case deadline = "Deadline"
         case timer = "Timer"
+
         var id: String { rawValue }
+        var symbol: String { self == .deadline ? "calendar" : "timer" }
     }
 
     private struct IconOption: Identifiable {
@@ -84,7 +82,8 @@ struct EditorView: View {
     @State private var reminder: Int?
     @State private var mode: Mode
     @State private var date: Date
-    @FocusState private var focusedField: Field?
+    @State private var showsAllIcons = false
+    @FocusState private var nameIsFocused: Bool
 
     init(
         timer: TaskTimer?,
@@ -92,7 +91,7 @@ struct EditorView: View {
         onSave: @escaping (Draft) -> Void,
         onCancel: @escaping () -> Void
     ) {
-        let initialParts = timer.map { TimeParts(duration: $0.duration) } ?? TimeParts()
+        let initialParts = timer.map { TimeParts(duration: $0.duration) } ?? TimeParts(duration: 3600)
         self.timer = timer
         self.initialParts = initialParts
         self.onSave = onSave
@@ -101,20 +100,9 @@ struct EditorView: View {
         _icon = State(initialValue: timer?.icon ?? "hourglass")
         _color = State(initialValue: timer?.color ?? .blue)
         _parts = State(initialValue: initialParts)
+        _reminder = State(initialValue: timer?.reminderMinutes)
         _mode = State(initialValue: timer.map { $0.isDeadline ? .deadline : .timer } ?? mode)
         _date = State(initialValue: Self.startingDate(for: timer))
-        _reminder = State(initialValue: timer?.reminderMinutes)
-    }
-
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private var duration: TimeInterval {
-        if let timer, parts == initialParts {
-            return timer.duration
-        }
-        return parts.duration
     }
 
     private static func startingDate(for timer: TaskTimer?) -> Date {
@@ -123,15 +111,19 @@ struct EditorView: View {
         if let timer, timer.isRunning(at: Date()) {
             return calendar.dateInterval(of: .minute, for: timer.endDate)?.start ?? timer.endDate
         }
-        let tomorrow = Date().addingTimeInterval(86400)
-        return calendar.dateInterval(of: .hour, for: tomorrow)?.start ?? tomorrow
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+        return calendar.date(bySettingHour: 18, minute: 0, second: 0, of: tomorrow) ?? tomorrow
     }
 
+    private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var duration: TimeInterval {
+        if let timer, parts == initialParts { return timer.duration }
+        return parts.duration
+    }
+
+    private var schedule: Schedule { mode == .deadline ? .deadline(date) : .timer(duration) }
     private var hasChangedSchedule: Bool { timer?.schedule != schedule }
-
-    private var schedule: Schedule {
-        mode == .deadline ? .deadline(date) : .timer(duration)
-    }
 
     private var canSave: Bool {
         guard !trimmedName.isEmpty else { return false }
@@ -140,96 +132,126 @@ struct EditorView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("\(timer == nil ? "New" : "Edit") \(mode.rawValue.lowercased())")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
-
-            TextField("Task name", text: $name)
-                .textFieldStyle(.roundedBorder)
-                .focused($focusedField, equals: .name)
-                .accessibilityLabel("Task name")
-
-            if timer != nil {
-                Picker("Type", selection: $mode) {
-                    ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(timer == nil ? "New task" : "Edit task")
+                    .font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                modeSwitch
             }
-
+            nameField
             if mode == .deadline {
                 deadlineFields
             } else {
                 timerFields
             }
-
-            Picker("Remind me", selection: $reminder) {
-                Text(automaticLabel).tag(Int?.none)
-                Divider()
-                ForEach([10, 15, 30, 60, 120, 240], id: \.self) { minutes in
-                    Text(Self.reminderLabel(minutes)).tag(Int?.some(minutes))
-                }
-                Divider()
-                Text("Never").tag(Int?.some(0))
-            }
-
-            iconGrid
-            colorRow
-
-            HStack {
-                Spacer()
-                Button("Cancel", action: onCancel)
-                    .keyboardShortcut(.cancelAction)
-                Button("Save", action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!canSave)
-            }
+            reminderRow
+            appearance
+            footer
         }
         .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear {
-            DispatchQueue.main.async {
-                focusedField = .name
+        .onAppear { DispatchQueue.main.async { nameIsFocused = true } }
+    }
+
+    private var modeSwitch: some View {
+        HStack(spacing: 2) {
+            ForEach(Mode.allCases) { option in
+                let isSelected = option == mode
+                Button { mode = option } label: {
+                    Label(option.rawValue, systemImage: option.symbol)
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(isSelected ? Color.white : Color.primary)
+                        .padding(.horizontal, 10)
+                        .frame(height: 26)
+                        .background(isSelected ? Color.accentColor : .clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .padding(3)
+        .background(Color.primary.opacity(0.08), in: Capsule())
+    }
+
+    private var nameField: some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(color.color.gradient, in: RoundedRectangle(cornerRadius: 9))
+                .accessibilityHidden(true)
+            TextField("What is due?", text: $name)
+                .textFieldStyle(.plain)
+                .font(.title3)
+                .focused($nameIsFocused)
+                .accessibilityLabel("Task name")
+        }
+        .padding(8)
+        .card()
     }
 
     private var deadlineFields: some View {
-        HStack(alignment: .top, spacing: 16) {
-            DatePicker("Date", selection: $date, displayedComponents: .date)
-                .datePickerStyle(.graphical)
-                .labelsHidden()
-                .fixedSize()
-                .accessibilityLabel("Deadline date")
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Time").font(.caption).foregroundStyle(.secondary)
-                DatePicker("Time", selection: $date, displayedComponents: .hourAndMinute)
-                    .datePickerStyle(.stepperField)
-                    .labelsHidden()
-                    .fixedSize()
-                    .accessibilityLabel("Deadline time")
-                Text("Time left").font(.caption).foregroundStyle(.secondary).padding(.top, 8)
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let left = date.timeIntervalSince(context.date)
-                    Text(left > 0 ? TimeText.short(left) : "Already passed")
-                        .font(.title3.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(left > 0 ? color.color : .red)
+        VStack(spacing: 12) {
+            CalendarGrid(date: $date, tint: color.color)
+            Divider()
+            HStack(spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: "clock").foregroundStyle(color.color)
+                    Text("Time")
                 }
+                Spacer()
+                ViewThatFits(in: .horizontal) {
+                    timeChips([9, 12, 18])
+                    timeChips([9, 18])
+                    timeChips([18])
+                }
+                ClockField(date: $date, tint: color.color)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .card()
+    }
+
+    private func timeChips(_ hours: [Int]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(hours, id: \.self) { hour in
+                Chip(title: Self.hourLabel(hour), isSelected: isAt(hour), tint: color.color) { setTime(hour) }
+                    .fixedSize()
+            }
         }
     }
 
+    private static func hourLabel(_ hour: Int) -> String {
+        let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    private func isAt(_ hour: Int) -> Bool {
+        let time = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return time.hour == hour && time.minute == 0
+    }
+
+    private func setTime(_ hour: Int) {
+        date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: date) ?? date
+    }
+
     private var timerFields: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                numberField("Days", text: $parts.days, maxDigits: 3, field: .days)
-                numberField("Hours", text: $parts.hours, maxDigits: 4, field: .hours)
-                numberField("Minutes", text: $parts.minutes, maxDigits: 4, field: .minutes)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                numberTile("Days", text: $parts.days, maxDigits: 3)
+                numberTile("Hours", text: $parts.hours, maxDigits: 4)
+                numberTile("Minutes", text: $parts.minutes, maxDigits: 4, step: 5)
+            }
+            HStack(spacing: 6) {
+                ForEach([(15, "15m"), (30, "30m"), (60, "1h"), (120, "2h"), (240, "4h"), (1440, "24h")], id: \.0) { minutes, title in
+                    Chip(title: title, isSelected: parts.duration == Double(minutes * 60), tint: color.color, fills: true) {
+                        parts = TimeParts(duration: Double(minutes * 60))
+                    }
+                }
             }
             if timer?.isDeadline == false {
                 Text(hasChangedSchedule ? "Saving starts this timer again." : "The time left will not change.")
@@ -237,99 +259,177 @@ struct EditorView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .padding(12)
+        .card()
     }
 
-    private var automaticLabel: String {
-        "Automatic, more often near the end"
+    private func numberTile(_ label: String, text: Binding<String>, maxDigits: Int, step: Int = 1) -> some View {
+        VStack(spacing: 6) {
+            Text(label).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+            TextField(label, text: text, prompt: Text("0"))
+                .textFieldStyle(.plain)
+                .font(.system(size: 28, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .multilineTextAlignment(.center)
+                .frame(height: 34)
+                .accessibilityLabel(label)
+                .onChange(of: text.wrappedValue) { _, value in
+                    let cleaned = Self.sanitize(value, maxDigits: maxDigits)
+                    if cleaned != value { text.wrappedValue = cleaned }
+                }
+            HStack(spacing: 14) {
+                stepButton("minus", "Fewer \(label.lowercased())") {
+                    text.wrappedValue = String(max(0, (Int(text.wrappedValue) ?? 0) - step))
+                }
+                stepButton("plus", "More \(label.lowercased())") {
+                    text.wrappedValue = String(min(maxDigits == 3 ? 999 : 9999, (Int(text.wrappedValue) ?? 0) + step))
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
     }
 
-    private static func reminderLabel(_ minutes: Int) -> String {
+    private func stepButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 10, weight: .bold))
+                .frame(width: 22, height: 22)
+                .background(Color.primary.opacity(0.1), in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private var reminderRow: some View {
+        HStack {
+            HStack(spacing: 6) {
+                Image(systemName: "bell").foregroundStyle(color.color)
+                Text("Remind me")
+            }
+            Spacer()
+            Menu {
+                reminderButton("Automatic", nil)
+                Divider()
+                ForEach([10, 15, 30, 60, 120, 240], id: \.self) { reminderButton(Self.reminderLabel($0), $0) }
+                Divider()
+                reminderButton("Never", 0)
+            } label: {
+                HStack(spacing: 5) {
+                    Text(Self.reminderLabel(reminder)).fontWeight(.medium)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .fixedSize()
+            .accessibilityLabel("Remind me")
+        }
+        .padding(12)
+        .card()
+    }
+
+    private func reminderButton(_ title: String, _ value: Int?) -> some View {
+        Toggle(title, isOn: Binding(get: { reminder == value }, set: { _ in reminder = value }))
+    }
+
+    private static func reminderLabel(_ minutes: Int?) -> String {
+        guard let minutes else { return "Automatic" }
+        if minutes == 0 { return "Never" }
         if minutes < 60 { return "Every \(minutes) minutes" }
         return minutes == 60 ? "Every hour" : "Every \(minutes / 60) hours"
     }
 
-    private var iconGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
-            ForEach(Self.icons) { option in
-                let isSelected = option.symbol == icon
-                Button {
-                    icon = option.symbol
-                } label: {
-                    Image(systemName: option.symbol)
-                        .font(.system(size: 14))
-                        .foregroundStyle(isSelected ? color.color : Color.secondary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 30)
-                        .background(
-                            isSelected ? color.color.opacity(0.2) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 7)
-                        )
-                        .overlay {
-                            if isSelected {
-                                RoundedRectangle(cornerRadius: 7)
-                                    .strokeBorder(color.color, lineWidth: 1.5)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help(option.label)
-                .accessibilityLabel(option.label)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Icon")
+    private var visibleIcons: [IconOption] {
+        if showsAllIcons { return Self.icons }
+        let first = Array(Self.icons.prefix(7))
+        guard !first.contains(where: { $0.symbol == icon }),
+              let selected = Self.icons.first(where: { $0.symbol == icon }) else { return first }
+        return first.dropLast() + [selected]
     }
 
-    private var colorRow: some View {
-        HStack(spacing: 4) {
-            ForEach(TimerColor.allCases) { option in
-                let isSelected = option == color
-                Button {
-                    color = option
-                } label: {
-                    Circle()
-                        .fill(option.color)
-                        .frame(width: 18, height: 18)
-                        .padding(4)
-                        .overlay {
-                            if isSelected {
-                                Circle().strokeBorder(Color.primary, lineWidth: 2)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
+    private var appearance: some View {
+        VStack(spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
+                ForEach(visibleIcons) { option in
+                    iconButton(option.symbol, option.label, isSelected: option.symbol == icon) { icon = option.symbol }
                 }
-                .buttonStyle(.plain)
-                .help(option.label)
-                .accessibilityLabel(option.label)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                if !showsAllIcons {
+                    iconButton("ellipsis", "More icons", isSelected: false) { showsAllIcons = true }
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8)) {
+                ForEach(TimerColor.allCases) { option in
+                    let isSelected = option == color
+                    Button { color = option } label: {
+                        Circle()
+                            .fill(option.color.gradient)
+                            .frame(width: 22, height: 22)
+                            .overlay {
+                                if isSelected {
+                                    Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(option.label)
+                    .accessibilityLabel(option.label)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Color")
+        .padding(10)
+        .card()
     }
 
-    private func numberField(_ label: String, text: Binding<String>, maxDigits: Int, field: Field) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            TextField(label, text: text, prompt: Text("0"))
-                .textFieldStyle(.roundedBorder)
-                .monospacedDigit()
-                .focused($focusedField, equals: field)
-                .accessibilityLabel(label)
-                .onChange(of: text.wrappedValue) { _, newValue in
-                    let cleaned = Self.sanitize(newValue, maxDigits: maxDigits)
-                    if cleaned != newValue {
-                        text.wrappedValue = cleaned
+    private func iconButton(_ symbol: String, _ label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isSelected ? color.color : .primary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 30)
+                .background(isSelected ? color.color.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var footer: some View {
+        HStack(spacing: 8) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let left = mode == .deadline ? date.timeIntervalSince(context.date) : duration
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(left > 0 ? TimeText.short(left) : mode == .deadline ? "Already passed" : "Set a time")
+                        .font(.title3.weight(.semibold))
+                        .monospacedDigit()
+                    if left > 0 {
+                        let end = mode == .deadline ? date : context.date.addingTimeInterval(left)
+                        Text("until \(end.formatted(.dateTime.weekday().day().month().hour().minute()))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
+                .lineLimit(1)
+                .fixedSize()
+            }
+            Spacer(minLength: 0)
+            Button(action: onCancel) { Label("Cancel", systemImage: "xmark") }
+                .keyboardShortcut(.cancelAction)
+                .buttonStyle(PillButton(isProminent: false))
+            Button(action: save) { Label("Save", systemImage: "checkmark") }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(PillButton(isProminent: true))
+                .disabled(!canSave)
         }
-        .frame(maxWidth: .infinity)
     }
 
     private static func sanitize(_ value: String, maxDigits: Int) -> String {

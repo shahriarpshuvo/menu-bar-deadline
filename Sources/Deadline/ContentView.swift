@@ -1,17 +1,12 @@
-import ServiceManagement
 import SwiftUI
 
 struct ContentView: View {
     enum Screen: Equatable {
-        case list, new(EditorView.Mode), edit(TaskTimer)
+        case list, settings, new(EditorView.Mode), edit(TaskTimer)
     }
 
     let store: TimerStore
-    @AppStorage(Speaker.enabledKey) private var voice = true
-    @AppStorage(TimerStore.syncKey) private var syncs = true
     @State private var screen = Screen.list
-    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var loginError: String?
 
     private let rowHeight: CGFloat = 72
 
@@ -20,6 +15,8 @@ struct ContentView: View {
             switch screen {
             case .list:
                 list
+            case .settings:
+                SettingsView(store: store) { screen = .list }
             case .new(let mode):
                 EditorView(timer: nil, mode: mode) { draft in
                     store.add(draft)
@@ -35,6 +32,7 @@ struct ContentView: View {
         .frame(width: 380)
         .fixedSize(horizontal: false, vertical: true)
         .background(WindowFitter())
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private var list: some View {
@@ -90,7 +88,7 @@ struct ContentView: View {
                 }
                 .frame(height: min(CGFloat(store.timers.count), 5) * (rowHeight + 4) + 12)
             }
-            if let message = store.saveError ?? store.syncError ?? loginError {
+            if let message = store.saveError ?? store.syncError {
                 Text(message)
                     .font(.caption)
                     .foregroundStyle(.red)
@@ -100,38 +98,16 @@ struct ContentView: View {
             }
             Divider()
             HStack {
-                Toggle("Open at login", isOn: Binding(get: { opensAtLogin }, set: setLogin))
-                Toggle("Voice", isOn: $voice)
-                    .help("Speak reminders and finished tasks")
-                    .padding(.leading, 6)
-                Toggle("iCloud", isOn: $syncs)
-                    .help("Keep tasks the same on all your Macs with iCloud Drive")
-                    .padding(.leading, 6)
-                    .onChange(of: syncs) { store.startSync() }
+                Button { screen = .settings } label: { Label("Settings", systemImage: "gearshape") }
+                    .keyboardShortcut(",")
                 Spacer()
-                Button("Quit") { NSApplication.shared.terminate(nil) }
+                Button { NSApplication.shared.terminate(nil) } label: { Label("Quit", systemImage: "power") }
                     .keyboardShortcut("q")
             }
-            .toggleStyle(.checkbox)
-            .controlSize(.small)
+            .buttonStyle(PillButton(isProminent: false))
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
         }
-        .onAppear { opensAtLogin = SMAppService.mainApp.status == .enabled }
-    }
-
-    private func setLogin(_ enabled: Bool) {
-        do {
-            if enabled {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-            loginError = nil
-        } catch {
-            loginError = "Open at login could not be changed. Check Login Items in System Settings."
-        }
-        opensAtLogin = SMAppService.mainApp.status == .enabled
     }
 }
 
@@ -196,11 +172,7 @@ struct TimerRow: View {
                     }
                 }
                 .foregroundStyle(.secondary)
-                ProgressView(value: timer.progress(at: now))
-                    .progressViewStyle(.linear)
-                    .controlSize(.small)
-                    .tint(tint)
-                    .accessibilityLabel("Time elapsed")
+                ProgressBar(value: timer.progress(at: now), tint: tint)
             }
             mainButton
             Menu {
@@ -223,7 +195,7 @@ struct TimerRow: View {
         }
         .padding(.horizontal, 10)
         .frame(maxHeight: .infinity)
-        .background(tint.opacity(isActive ? 0.14 : 0), in: RoundedRectangle(cornerRadius: 12))
+        .background(isActive ? tint.opacity(0.16) : Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
         .contentShape(Rectangle())
         .onTapGesture { if timer.isRunning(at: now) { onActivate() } }
     }

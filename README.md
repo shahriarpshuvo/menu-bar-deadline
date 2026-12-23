@@ -4,7 +4,7 @@
 
 A Mac menu bar app that shows how much time is left before your work is due.
 
-<img src="docs/new-deadline.png" width="380" alt="Adding a new deadline with a calendar, time, reminder, icon and color">
+<img src="docs/new-deadline.png" width="380" alt="Setting a deadline with a calendar, time, reminder, icon and color">
 
 ## What it does
 
@@ -34,7 +34,7 @@ The first time it runs, the app downloads the Kokoro voice, about 140 MB. Until 
 
 Install the app on each Mac, sign in to the same iCloud account and turn on iCloud Drive. Allow access if macOS asks. Tasks are kept in a `Deadline` folder in iCloud Drive.
 
-Turn off **iCloud** in the app to keep tasks on one Mac.
+Turn off **iCloud** in Settings to keep tasks on one Mac.
 
 ## Test
 

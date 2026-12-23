@@ -18,9 +18,9 @@ Set a deadline and see how much time is left, right in your Mac menu bar. Free a
 - **All your Macs.** Tasks stay the same on each Mac through iCloud Drive.
 
 <p align="center">
-  <img src="docs/images/deadline.webp" width="340" alt="Setting a deadline with a calendar, time, reminder, icon and color">
+  <img src="docs/images/deadline.webp" width="47%" alt="Setting a deadline with a calendar, time, reminder, icon and color">
   &nbsp;
-  <img src="docs/images/timer.webp" width="340" alt="Setting a timer with days, hours and minutes">
+  <img src="docs/images/timer.webp" width="47%" alt="Setting a timer with days, hours and minutes">
 </p>
 
 ## Install

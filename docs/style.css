@@ -114,13 +114,13 @@ h2 { font-size: clamp(1.25rem, 1.15rem + .5vw, 1.5rem); line-height: 1.25; }
 footer { display: flex; flex-wrap: wrap; gap: 0 var(--s3); padding-block: var(--s3); font-size: .9375rem; color: var(--soft); }
 footer a { display: flex; align-items: center; min-height: 44px; }
 footer a:hover { color: var(--ink); }
-footer .badge { margin-left: auto; }
+footer .badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-left: auto; }
 
 @media (max-width: 1080px) {
+  footer .badges { margin-left: 0; }
   .hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 }
 @media (max-width: 860px) {
-  footer .badge { margin-left: 0; }
   :root { --s5: 48px; }
   .hero .wrap, .write .wrap { grid-template-columns: minmax(0, 1fr); }
   .shots, .try { max-width: 32rem; }

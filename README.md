@@ -1,40 +1,69 @@
-<img src="docs/icon.png" width="96" alt="Deadline app icon">
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="Deadline app icon">
+</p>
 
-# Deadline
+<h1 align="center">Menu Bar Deadline</h1>
 
-A Mac menu bar app that shows how much time is left before your work is due.
+<p align="center">Set a deadline and see how much time is left, right in your Mac menu bar.</p>
 
-<img src="docs/new-deadline.png" width="380" alt="Setting a deadline with a calendar, time, reminder, icon and color">
+<p align="center">
+  <a href="https://github.com/shahriarpshuvo/menu-bar-deadline/releases/latest/download/Deadline.zip"><b>Download for Mac</b></a>
+</p>
+
+<table>
+  <tr>
+    <td valign="top"><img src="docs/tasks.png" width="270" alt="Two tasks with the time left on each"></td>
+    <td valign="top"><img src="docs/new-deadline.png" width="270" alt="Setting a deadline with a calendar, time, reminder, icon and color"></td>
+    <td valign="top"><img src="docs/timer.png" width="270" alt="Setting a timer with days, hours and minutes"></td>
+  </tr>
+</table>
 
 ## What it does
 
-- Set a deadline by date and time. It never moves when you edit the task.
-- Or set a timer by days, hours and minutes.
-- See the active task's time left in the menu bar, with its icon and color.
-- Pause a timer, or quiet the reminders for a deadline.
-- Get reminders as often as you choose. Automatic reminders come more often near the end.
-- Hear a sound and a spoken message when time is up. Speech uses the Kokoro voice and runs on your Mac.
-- See the same tasks on all your Macs through iCloud Drive.
+- **Deadlines.** Pick a date and time. The deadline stays fixed when you edit the task.
+- **Timers.** Enter days, hours and minutes, or pick a quick choice such as 30 minutes.
+- **Menu bar.** The active task shows its icon, color and time left.
+- **Several tasks at once.** Click a running task to show it in the menu bar.
+- **Pause.** Pausing a timer stops its clock. Pausing a deadline stops its reminders, because the date still arrives.
+- **Reminders.** Choose how often, or leave it on Automatic to get more of them near the end.
+- **Sound and voice.** A sound plays and a voice tells you when time is up. Speech is made on your Mac.
+- **All your Macs.** Tasks stay the same on each Mac through iCloud Drive.
 
 ## Install
 
-You need a Mac with Apple silicon, macOS 15 or later, and Xcode 26 or later.
+You need macOS 15 or later and a Mac with Apple silicon.
+
+1. [Download Deadline](https://github.com/shahriarpshuvo/menu-bar-deadline/releases/latest/download/Deadline.zip) and open the zip.
+2. Drag Deadline to your Applications folder and open it.
+3. The first time, macOS stops it, because it is not signed with a paid Apple developer account. Open System Settings, Privacy & Security, scroll down, and click **Open Anyway**.
+
+Look for the hourglass in the menu bar. Allow notifications if you want reminders on screen.
+
+The first time it runs, the app downloads its voice, about 140 MB. Until that is ready it uses the built-in Mac voice.
+
+### Build it yourself
+
+You need Xcode 26 or later.
 
 ```sh
-git clone https://github.com/shahriarpshuvo/deadline.git
-cd deadline
+git clone https://github.com/shahriarpshuvo/menu-bar-deadline.git
+cd menu-bar-deadline
 scripts/build.sh --install
 ```
 
-This builds the app, puts it in your Applications folder and opens it. The first build takes a few minutes.
-
-The first time it runs, the app downloads the Kokoro voice, about 140 MB. Until that is ready it uses the built-in Mac voice.
+This builds the app, puts it in Applications and opens it. The first build takes a few minutes.
 
 ## Use it on more than one Mac
 
-Install the app on each Mac, sign in to the same iCloud account and turn on iCloud Drive. Allow access if macOS asks. Tasks are kept in a `Deadline` folder in iCloud Drive.
+1. Install Deadline on each Mac.
+2. Sign in to the same iCloud account and turn on iCloud Drive.
+3. Allow access to iCloud Drive if macOS asks.
 
-Turn off **iCloud** in Settings to keep tasks on one Mac.
+Tasks are kept in a `Deadline` folder in iCloud Drive. To keep tasks on one Mac, turn off **iCloud** in Settings.
+
+## Your data
+
+Tasks are saved on your Mac in `~/Library/Application Support/Deadline`, and in your own iCloud Drive when sync is on. The app has no account and no tracking.
 
 ## Test
 
@@ -44,4 +73,4 @@ swift test
 
 ## License
 
-MIT. Speech uses [FluidAudio](https://github.com/FluidInference/FluidAudio).
+[MIT](LICENSE). Speech uses the Kokoro voice through [FluidAudio](https://github.com/FluidInference/FluidAudio).

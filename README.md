@@ -1,4 +1,4 @@
-<a href="https://shahriarpshuvo.github.io/menu-bar-deadline/"><img src="docs/images/themes.png" width="100%" alt="The task list in the light theme, in front of the deadline window in the dark theme"></a>
+<a href="https://shahriarpshuvo.github.io/menu-bar-deadline/"><img src="docs/images/banner.png" width="100%" alt="Deadline: the task list in the light theme, in front of the deadline window in the dark theme"></a>
 
 # Menu Bar Deadline
 

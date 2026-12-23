@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deadline, a countdown for your Mac menu bar</title>
-<meta name="description" content="A free Mac menu bar app. Set a deadline and always see how much time is left.">
+<title>Deadline, get things done before they are due</title>
+<meta name="description" content="A free Mac menu bar app for getting things done. Give each task a deadline and see how long is left.">
 <link rel="canonical" href="https://shahriarpshuvo.github.io/menu-bar-deadline/">
 <link rel="icon" href="images/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <meta property="og:title" content="Deadline">
-<meta property="og:description" content="Always know how long you have left, from your Mac menu bar.">
+<meta property="og:description" content="Get it done before it is due.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shahriarpshuvo.github.io/menu-bar-deadline/">
 <meta property="og:image" content="https://shahriarpshuvo.github.io/menu-bar-deadline/images/banner.png">
@@ -21,32 +21,43 @@
 <body data-color="red">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="name" href="./"><img src="images/favicon.png" alt="" width="24" height="24">Deadline</a>
+  <a class="name" href="./">Deadline</a>
   <nav aria-label="Main">
-    <a href="#reminders">Reminders</a>
-    <a href="#install">Install</a>
-    <a href="https://github.com/shahriarpshuvo/menu-bar-deadline">GitHub</a>
+    <a class="text" href="#how">How it works</a>
+    <a class="text" href="#themes">Light and dark</a>
+    <a class="text" href="#install">Install</a>
+    <a class="github" href="https://github.com/shahriarpshuvo/menu-bar-deadline" aria-label="Deadline on GitHub" title="Deadline on GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"/></svg></a>
   </nav>
-  <p class="chip" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M6 2h12v5l-4.500 5 4.500 5v5H6v-5l4.500-5L6 7z" fill="currentColor"/></svg><span data-short>23h</span></p>
 </header>
 
 <main id="main">
   <section class="hero">
     <div class="wrap">
       <div class="words">
-        <img class="icon" src="images/icon.png" alt="" width="96" height="96">
-        <h1>Always know how long you have left</h1>
-        <p class="lead">Deadline sits in your Mac menu bar and counts down to the moment your work is due.</p>
+        <h1>Get it done before it is due</h1>
+        <p class="lead">Give each task a deadline. Your Mac menu bar shows how long you have left, so you know what to work on now.</p>
         <p class="actions">
           <a class="button" href="https://github.com/shahriarpshuvo/menu-bar-deadline/releases/latest/download/Deadline.zip"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 19.500h14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Mac</a>
-          <a href="https://github.com/shahriarpshuvo/menu-bar-deadline">See the source</a>
         </p>
         <p class="small">Free and open source, for macOS 15 or later on Apple silicon.</p>
       </div>
+      <div class="shots">
+        <img class="back" src="images/deadline-dark.webp" width="760" height="1232" alt="The dark theme: choosing a deadline with a calendar, a time and a color">
+        <img class="front" src="images/list-light.webp" width="760" height="692" alt="The light theme: three tasks, each with its color and the time left">
+      </div>
+    </div>
+  </section>
+
+  <section class="step write" id="how">
+    <div class="wrap">
+      <div class="words">
+        <h2>Write it down and give it a date</h2>
+        <p>A task without a date waits forever. Name it, pick the day and the time, and the clock starts. Try it here.</p>
+        <p>For short jobs like the laundry, use a timer instead. Rename a task whenever you like, and its deadline stays where you put it.</p>
+      </div>
       <form class="try">
-        <h2>Try it with something you have to finish</h2>
-        <label>What is due?<input name="task" type="text" maxlength="60" autocomplete="off" value="Finish the client proposal"></label>
-        <label>When?<input name="due" type="datetime-local" required aria-describedby="left"></label>
+        <label>What has to be done?<input name="task" type="text" maxlength="60" autocomplete="off" value="Finish the client proposal"></label>
+        <label>When is it due?<input name="due" type="datetime-local" required aria-describedby="left"></label>
         <fieldset>
           <legend>Color</legend>
           <label class="swatch red"><input type="radio" name="color" value="red" checked><span>Red</span></label>
@@ -59,36 +70,17 @@
         <div class="result" id="left">
           <p class="task" data-task>Finish the client proposal</p>
           <p class="count" data-full>23h 0m 0s</p>
-          <p class="small">Look up. It is in the menu bar of this page too.</p>
+          <p class="small">left to get it done</p>
         </div>
       </form>
     </div>
   </section>
 
-  <section class="modes">
-    <div class="wrap">
-      <figure class="deadline">
-        <img src="images/deadline.webp" width="760" height="1232" loading="lazy" alt="Choosing a deadline with a calendar, a time, a reminder, an icon and a color">
-        <figcaption>
-          <h2>A deadline is a moment</h2>
-          <p>Pick the day and the time. Rename the task or change its color as often as you like, and the deadline stays where you put it.</p>
-        </figcaption>
-      </figure>
-      <figure class="timer">
-        <figcaption>
-          <h2>A timer is a length</h2>
-          <p>For the laundry, the oven or a short break. Type the time or pick a quick choice. Pause it when life gets in the way.</p>
-        </figcaption>
-        <img src="images/timer.webp" width="760" height="1028" loading="lazy" alt="Setting a timer with days, hours and minutes">
-      </figure>
-    </div>
-  </section>
-
-  <section class="reminders" id="reminders">
+  <section class="step reminders">
     <div class="wrap">
       <div class="words">
-        <h2>Quiet at first, closer together near the end</h2>
-        <p>On Automatic, reminders follow the time you have left. Each one shows a notification and says how long remains. You can also set your own interval, or none.</p>
+        <h2>Work, and let it keep the time</h2>
+        <p>Reminders are quiet at first and come closer together near the end. Each one says how long remains. You can also set your own interval, or none.</p>
       </div>
       <ol class="track">
         <li style="--gap: 48px"><b>A week or more</b><span>once a day</span></li>
@@ -100,15 +92,29 @@
     </div>
   </section>
 
-  <section class="list">
+  <section class="step finish">
     <div class="wrap">
-      <img src="images/list.webp" width="760" height="692" loading="lazy" alt="Three tasks in the menu bar window, each with its color and the time left">
       <div class="words">
-        <h2>Everything due, one click away</h2>
-        <p>Run several tasks at once and choose which one shows in the menu bar. When time is up, a sound plays and a natural voice tells you. The voice runs on your Mac.</p>
+        <h2>Finish, then start the next one</h2>
+        <p>When time is up, a sound plays and a natural voice tells you. The voice runs on your Mac. Choose the next task and it takes its place in the menu bar.</p>
+      </div>
+      <div class="words">
+        <h2>Pick it up on another Mac</h2>
         <p>With iCloud Drive on, the same tasks appear on your other Macs. There is no account to make.</p>
       </div>
     </div>
+  </section>
+
+  <section class="themes" id="themes" aria-label="Light and dark">
+    <div class="half light">
+      <h2>Light by day</h2>
+      <img src="images/deadline-light.webp" width="760" height="1232" loading="lazy" alt="Setting a deadline in the light theme">
+    </div>
+    <div class="half dark">
+      <h2>Dark by night</h2>
+      <img src="images/deadline-dark.webp" width="760" height="1232" loading="lazy" alt="Setting a deadline in the dark theme">
+    </div>
+    <p>Deadline follows the look of your Mac.</p>
   </section>
 
   <section class="install" id="install">

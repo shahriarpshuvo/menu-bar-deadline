@@ -1,8 +1,8 @@
-<a href="https://shahriarpshuvo.github.io/menu-bar-deadline/"><img src="docs/images/banner.png" width="100%" alt="Deadline: three tasks with the time left on each, and the window for setting a deadline with a calendar"></a>
+<a href="https://shahriarpshuvo.github.io/menu-bar-deadline/"><img src="docs/images/themes.png" width="100%" alt="The task list in the light theme, in front of the deadline window in the dark theme"></a>
 
 # Menu Bar Deadline
 
-Set a deadline and see how much time is left, right in your Mac menu bar. Free and open source.
+Get things done before they are due. Give each task a deadline and see how much time is left, right in your Mac menu bar. Free and open source.
 
 **[Download for Mac](https://github.com/shahriarpshuvo/menu-bar-deadline/releases/latest/download/Deadline.zip)** &nbsp; [Website](https://shahriarpshuvo.github.io/menu-bar-deadline/) &nbsp; [Releases](https://github.com/shahriarpshuvo/menu-bar-deadline/releases)
 
@@ -15,12 +15,13 @@ Set a deadline and see how much time is left, right in your Mac menu bar. Free a
 - **Pause.** Pausing a timer stops its clock. Pausing a deadline stops its reminders, because the date still arrives.
 - **Reminders.** Choose how often, or leave it on Automatic to get more of them near the end.
 - **Sound and voice.** A sound plays and a voice tells you when time is up. Speech is made on your Mac.
+- **Light and dark.** The app follows the look of your Mac.
 - **All your Macs.** Tasks stay the same on each Mac through iCloud Drive.
 
 <p align="center">
-  <img src="docs/images/deadline.webp" width="47%" alt="Setting a deadline with a calendar, time, reminder, icon and color">
+  <img src="docs/images/deadline-light.webp" width="47%" alt="Setting a deadline in the light theme">
   &nbsp;
-  <img src="docs/images/timer.webp" width="47%" alt="Setting a timer with days, hours and minutes">
+  <img src="docs/images/deadline-dark.webp" width="47%" alt="Setting a deadline in the dark theme">
 </p>
 
 ## Install

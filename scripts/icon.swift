@@ -2,6 +2,8 @@ import AppKit
 import SwiftUI
 
 struct Icon: View {
+    let canvas: CGFloat
+
     var body: some View {
         let tile = RoundedRectangle(cornerRadius: 185, style: .continuous)
         ZStack {
@@ -14,23 +16,19 @@ struct Icon: View {
                         .offset(y: -430)
                 }
                 .clipShape(tile)
-                .shadow(color: .black.opacity(0.35), radius: 14, y: 10)
-            tile.strokeBorder(
-                LinearGradient(colors: [.white.opacity(0.75), .white.opacity(0.16), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom),
-                lineWidth: 7
-            )
             Image(systemName: "hourglass")
                 .font(.system(size: 430, weight: .semibold))
                 .foregroundStyle(LinearGradient(colors: [.white, Color(white: 0.72)], startPoint: .top, endPoint: .bottom))
                 .shadow(color: .black.opacity(0.6), radius: 16, y: 14)
         }
         .frame(width: 824, height: 824)
-        .frame(width: 1024, height: 1024)
+        .frame(width: canvas, height: canvas)
     }
 }
 
 MainActor.assumeIsolated {
-    let renderer = ImageRenderer(content: Icon())
-    let bitmap = NSBitmapImageRep(cgImage: renderer.cgImage!)
-    try! bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+    for (file, canvas) in zip(CommandLine.arguments.dropFirst(), [1024.0, 824.0]) {
+        let bitmap = NSBitmapImageRep(cgImage: ImageRenderer(content: Icon(canvas: canvas)).cgImage!)
+        try! bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: file))
+    }
 }

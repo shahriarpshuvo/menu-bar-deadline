@@ -18,7 +18,7 @@ struct SettingsView: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button(action: onBack) { Label("Back", systemImage: "chevron.left") }
-                    .buttonStyle(PillButton(isProminent: false))
+                    .buttonStyle(ActionButton(kind: .standard))
                     .keyboardShortcut(.cancelAction)
             }
             VStack(spacing: 0) {

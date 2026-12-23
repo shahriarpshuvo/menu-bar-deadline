@@ -165,15 +165,15 @@ struct EditorView: View {
                         .foregroundStyle(isSelected ? Color.white : Color.primary)
                         .padding(.horizontal, 10)
                         .frame(height: 26)
-                        .background(isSelected ? Color.accentColor : .clear, in: Capsule())
-                        .contentShape(Capsule())
+                        .background(isSelected ? Color.accentColor : .clear, in: ButtonShape.standard)
+                        .contentShape(ButtonShape.standard)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .padding(3)
-        .background(Color.primary.opacity(0.08), in: Capsule())
+        .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var nameField: some View {
@@ -424,10 +424,10 @@ struct EditorView: View {
             Spacer(minLength: 0)
             Button(action: onCancel) { Label("Cancel", systemImage: "xmark") }
                 .keyboardShortcut(.cancelAction)
-                .buttonStyle(PillButton(isProminent: false))
+                .buttonStyle(ActionButton(kind: .standard))
             Button(action: save) { Label("Save", systemImage: "checkmark") }
                 .keyboardShortcut(.defaultAction)
-                .buttonStyle(PillButton(isProminent: true))
+                .buttonStyle(ActionButton(kind: .prominent))
                 .disabled(!canSave)
         }
     }

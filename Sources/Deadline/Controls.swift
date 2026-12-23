@@ -6,20 +6,48 @@ extension View {
     }
 }
 
-struct PillButton: ButtonStyle {
-    let isProminent: Bool
-    @Environment(\.isEnabled) private var isEnabled
+enum ButtonShape {
+    static let standard = RoundedRectangle(cornerRadius: 7)
+}
+
+struct ActionButton: ButtonStyle {
+    enum Kind {
+        case prominent, standard, quiet
+    }
+
+    let kind: Kind
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .labelStyle(.titleAndIcon)
-            .fontWeight(.medium)
-            .foregroundStyle(isProminent ? Color.white : Color.primary)
-            .padding(.horizontal, 14)
-            .frame(height: 30)
-            .background(isProminent ? Color.accentColor : Color.primary.opacity(0.1), in: Capsule())
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
-            .contentShape(Capsule())
+        Content(kind: kind, configuration: configuration)
+    }
+
+    private struct Content: View {
+        let kind: Kind
+        let configuration: Configuration
+        @Environment(\.isEnabled) private var isEnabled
+        @State private var isHovered = false
+
+        var body: some View {
+            configuration.label
+                .labelStyle(.titleAndIcon)
+                .fontWeight(.medium)
+                .foregroundStyle(kind == .prominent ? Color.white : Color.primary)
+                .padding(.horizontal, kind == .quiet ? 8 : 12)
+                .frame(height: 28)
+                .background(background, in: ButtonShape.standard)
+                .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+                .contentShape(ButtonShape.standard)
+                .onHover { isHovered = $0 }
+                .animation(.easeOut(duration: 0.12), value: isHovered)
+        }
+
+        private var background: Color {
+            switch kind {
+            case .prominent: .accentColor.opacity(isHovered ? 0.88 : 1)
+            case .standard: .primary.opacity(isHovered ? 0.15 : 0.1)
+            case .quiet: .primary.opacity(isHovered ? 0.08 : 0)
+            }
+        }
     }
 }
 
@@ -57,8 +85,8 @@ struct Chip: View {
                 .padding(.horizontal, 8)
                 .frame(maxWidth: fills ? .infinity : nil)
                 .frame(height: 26)
-                .background(isSelected ? tint.opacity(0.28) : Color.primary.opacity(0.08), in: Capsule())
-                .contentShape(Capsule())
+                .background(isSelected ? tint.opacity(0.28) : Color.primary.opacity(0.08), in: ButtonShape.standard)
+                .contentShape(ButtonShape.standard)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

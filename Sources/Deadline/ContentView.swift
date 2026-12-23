@@ -38,8 +38,9 @@ struct ContentView: View {
     private var list: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Image(nsImage: NSApplication.shared.applicationIconImage)
+                Image(nsImage: NSImage(named: "Logo") ?? NSApplication.shared.applicationIconImage)
                     .resizable()
+                    .interpolation(.high)
                     .frame(width: 36, height: 36)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
@@ -95,9 +96,9 @@ struct ContentView: View {
                 Button { NSApplication.shared.terminate(nil) } label: { Label("Quit", systemImage: "power") }
                     .keyboardShortcut("q")
             }
-            .buttonStyle(PillButton(isProminent: false))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .buttonStyle(ActionButton(kind: .quiet))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
         }
     }
 }
@@ -120,7 +121,7 @@ struct AddButton: View {
             .keyboardShortcut("n")
             .help("Add a deadline")
             .accessibilityLabel("Add deadline")
-            Rectangle().fill(.white.opacity(0.3)).frame(width: 1, height: 16)
+            Rectangle().fill(Color.primary.opacity(0.18)).frame(width: 1, height: 16)
             Menu {
                 Button("New deadline", systemImage: "calendar") { onAdd(.deadline) }
                 Button("New timer", systemImage: "timer") { onAdd(.timer) }
@@ -135,8 +136,9 @@ struct AddButton: View {
             .accessibilityLabel("Choose deadline or timer")
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.white)
-        .background(Color.accentColor, in: Capsule())
+        .foregroundStyle(.primary)
+        .background(Color.primary.opacity(0.08), in: ButtonShape.standard)
+        .overlay { ButtonShape.standard.strokeBorder(Color.primary.opacity(0.1)) }
         .fixedSize()
     }
 }

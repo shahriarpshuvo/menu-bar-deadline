@@ -1,22 +1,10 @@
-<p align="center">
-  <img src="docs/icon.png" width="112" alt="Deadline app icon">
-</p>
+<a href="https://shahriarpshuvo.github.io/menu-bar-deadline/"><img src="docs/images/banner.png" width="100%" alt="Deadline: three tasks with the time left on each, and the window for setting a deadline with a calendar"></a>
 
-<h1 align="center">Menu Bar Deadline</h1>
+# Menu Bar Deadline
 
-<p align="center">Set a deadline and see how much time is left, right in your Mac menu bar.</p>
+Set a deadline and see how much time is left, right in your Mac menu bar. Free and open source.
 
-<p align="center">
-  <a href="https://github.com/shahriarpshuvo/menu-bar-deadline/releases/latest/download/Deadline.zip"><b>Download for Mac</b></a>
-</p>
-
-<table>
-  <tr>
-    <td valign="top"><img src="docs/tasks.png" width="270" alt="Two tasks with the time left on each"></td>
-    <td valign="top"><img src="docs/new-deadline.png" width="270" alt="Setting a deadline with a calendar, time, reminder, icon and color"></td>
-    <td valign="top"><img src="docs/timer.png" width="270" alt="Setting a timer with days, hours and minutes"></td>
-  </tr>
-</table>
+**[Download for Mac](https://github.com/shahriarpshuvo/menu-bar-deadline/releases/latest/download/Deadline.zip)** &nbsp; [Website](https://shahriarpshuvo.github.io/menu-bar-deadline/) &nbsp; [Releases](https://github.com/shahriarpshuvo/menu-bar-deadline/releases)
 
 ## What it does
 
@@ -28,6 +16,12 @@
 - **Reminders.** Choose how often, or leave it on Automatic to get more of them near the end.
 - **Sound and voice.** A sound plays and a voice tells you when time is up. Speech is made on your Mac.
 - **All your Macs.** Tasks stay the same on each Mac through iCloud Drive.
+
+<p align="center">
+  <img src="docs/images/deadline.webp" width="340" alt="Setting a deadline with a calendar, time, reminder, icon and color">
+  &nbsp;
+  <img src="docs/images/timer.webp" width="340" alt="Setting a timer with days, hours and minutes">
+</p>
 
 ## Install
 

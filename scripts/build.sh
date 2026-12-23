@@ -35,7 +35,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/Deadline" "$app/Contents/MacOS/Deadline"
 cp "$root/Resources/Info.plist" "$app/Contents/Info.plist"
-cp "$root/Resources/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
+cp "$root/Resources/AppIcon.icns" "$root/Resources/Logo.png" "$app/Contents/Resources/"
 for bundle in "$bin"/*.bundle; do
   [[ -e "$bundle" ]] && ditto "$bundle" "$app/Contents/Resources/$(basename "$bundle")"
 done

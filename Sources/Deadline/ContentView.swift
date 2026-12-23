@@ -47,16 +47,7 @@ struct ContentView: View {
                     Text(store.summary).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Menu {
-                    Button("New deadline", systemImage: "calendar") { screen = .new(.deadline) }
-                    Button("New timer", systemImage: "timer") { screen = .new(.timer) }
-                } label: {
-                    Label("Add", systemImage: "plus").labelStyle(.titleAndIcon)
-                } primaryAction: {
-                    screen = .new(.deadline)
-                }
-                .fixedSize()
-                .accessibilityLabel("Add deadline")
+                AddButton { screen = .new($0) }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
@@ -108,6 +99,45 @@ struct ContentView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
         }
+    }
+}
+
+struct AddButton: View {
+    let onAdd: (EditorView.Mode) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button { onAdd(.deadline) } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "plus").font(.system(size: 11, weight: .bold))
+                    Text("Add").fontWeight(.semibold)
+                }
+                .padding(.leading, 13)
+                .padding(.trailing, 10)
+                .frame(height: 30)
+                .contentShape(Rectangle())
+            }
+            .keyboardShortcut("n")
+            .help("Add a deadline")
+            .accessibilityLabel("Add deadline")
+            Rectangle().fill(.white.opacity(0.3)).frame(width: 1, height: 16)
+            Menu {
+                Button("New deadline", systemImage: "calendar") { onAdd(.deadline) }
+                Button("New timer", systemImage: "timer") { onAdd(.timer) }
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10, weight: .bold))
+                    .frame(width: 28, height: 30)
+                    .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .accessibilityLabel("Choose deadline or timer")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .background(Color.accentColor, in: Capsule())
+        .fixedSize()
     }
 }
 
